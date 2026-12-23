@@ -125,5 +125,7 @@ stop a deploy somewhere else.
    a stricter one, the first if sites have to change their own files.
 3. Commit, tag it `v` plus the version, and push both.
 4. In each site, when you're next working on it, install the new tag and run the checks.
+   npm refuses to change the version without a flag:
+   `npm i -D --allow-git=all github:Web-Janitor-Consulting/site-checks#v1.0.1`
 
 Checks that belong to one site go in that site's `site.spec.js`, not here.
