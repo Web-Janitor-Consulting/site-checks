@@ -29,7 +29,7 @@ The font check expects every page to load at least one web font, and fails if no
 1. Install it, and the browsers once per computer:
 
    ```sh
-   npm i -D @playwright/test github:Web-Janitor-Consulting/site-checks#v1.0.0
+   npm i -D @playwright/test github:Web-Janitor-Consulting/site-checks#v1.0.1
    npx playwright install chromium webkit firefox
    ```
 

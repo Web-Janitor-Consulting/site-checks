@@ -171,7 +171,8 @@ async function looksFocused(page) {
   return !focused.equals(plain);
 }
 
-// How far things move when the web fonts replace the fallback. Holds the fonts back so the swap really happens.
+// How far things move when the web fonts replace the fallback. Holds the fonts back so the swap really happens,
+// and counts only what moves after they arrive. Before that, a page painted while it's still loading can move too.
 async function fontJump(browser, url, width) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   let held = 0;
@@ -181,16 +182,17 @@ async function fontJump(browser, url, width) {
     await route.continue().catch(() => {});
   });
   await page.addInitScript(() => {
-    window.shift = 0;
+    window.shifts = [];
     new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.shift += entry.value;
+      window.shifts.push(...list.getEntries().filter((entry) => !entry.hadRecentInput));
     }).observe({ type: "layout-shift", buffered: true });
   });
   await page.goto(url);
   const shift = await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise((done) => requestAnimationFrame(() => setTimeout(done, 200)));
-    return window.shift;
+    const arrived = performance.getEntriesByType("resource").filter((r) => /\.woff2?($|\?)/.test(r.name)).map((r) => r.responseEnd);
+    return window.shifts.filter((s) => s.startTime >= Math.min(...arrived)).reduce((sum, s) => sum + s.value, 0);
   });
   await page.close();
   expect(held, "web fonts loaded").toBeGreaterThan(0);
