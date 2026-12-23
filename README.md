@@ -33,6 +33,8 @@ The font check expects every page to load at least one web font, and fails if no
    npx playwright install chromium webkit firefox
    ```
 
+   Then add `allow-git=root` to the site's `.npmrc`. npm 12 won't install from GitHub without it.
+
 2. Add `checks/playwright.config.js`, with the command that serves the build:
 
    ```js
